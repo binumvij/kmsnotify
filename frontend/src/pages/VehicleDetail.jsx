@@ -1,0 +1,203 @@
+import { useParams, useNavigate } from 'react-router-dom';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { getVehicle, getReminders, addReading, createReminder } from '../api/endpoints';
+import { ArrowLeft, Plus, Gauge, AlertCircle, Check, X } from 'lucide-react';
+import { useState } from 'react';
+
+export default function VehicleDetail() {
+    const { id } = useParams();
+    const navigate = useNavigate();
+    const queryClient = useQueryClient();
+    const [isLogModalOpen, setIsLogModalOpen] = useState(false);
+    const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
+
+    const { data: vehicle, isLoading: isVehicleLoading } = useQuery({
+        queryKey: ['vehicle', id],
+        queryFn: () => getVehicle(id),
+    });
+
+    const { data: reminders, isLoading: isRemindersLoading } = useQuery({
+        queryKey: ['reminders', id],
+        queryFn: () => getReminders(id),
+    });
+
+    const logMutation = useMutation({
+        mutationFn: (reading) => addReading(id, reading),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['vehicle', id]);
+            queryClient.invalidateQueries(['reminders', id]);
+            setIsLogModalOpen(false);
+        },
+    });
+
+    const reminderMutation = useMutation({
+        mutationFn: (data) => createReminder(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['reminders', id]);
+            setIsReminderModalOpen(false);
+        },
+    });
+
+    if (isVehicleLoading || isRemindersLoading) return <div className="text-center py-20">Loading Cockpit...</div>;
+
+    return (
+        <div>
+            <button onClick={() => navigate('/dashboard')} className="flex items-center text-gray-400 hover:text-white mb-6 transition-colors">
+                <ArrowLeft className="h-5 w-5 mr-2" /> Back to Garage
+            </button>
+
+            {/* Header / Odometer */}
+            <div className="bg-surface rounded-2xl p-8 mb-8 border border-white/5 relative overflow-hidden">
+                <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-6">
+                    <div>
+                        <h1 className="text-4xl font-bold mb-2">{vehicle.name}</h1>
+                        <div className="flex items-center gap-2 text-gray-400">
+                            <span className="px-3 py-1 bg-white/5 rounded-full text-sm">{vehicle.vehicle_type}</span>
+                            <span>Owner: {vehicle.owner.username}</span>
+                        </div>
+                    </div>
+
+                    <div className="text-center md:text-right">
+                        <div className="text-sm text-gray-400 uppercase tracking-wider mb-1">Current Odometer</div>
+                        <div className="text-5xl font-mono font-bold text-primary tracking-tight">
+                            {vehicle.current_odometer.toLocaleString()} <span className="text-2xl text-gray-500">km</span>
+                        </div>
+                        <button
+                            onClick={() => setIsLogModalOpen(true)}
+                            className="mt-4 bg-white/10 hover:bg-white/20 text-white px-6 py-2 rounded-full text-sm font-medium transition-colors"
+                        >
+                            Update Reading
+                        </button>
+                    </div>
+                </div>
+                <div className="absolute top-0 right-0 -mt-10 -mr-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl" />
+            </div>
+
+            {/* Reminders Section */}
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <AlertCircle className="h-6 w-6 text-secondary" />
+                    Maintenance Schedule
+                </h2>
+                <button
+                    onClick={() => setIsReminderModalOpen(true)}
+                    className="flex items-center gap-2 bg-surface hover:bg-surface/80 border border-white/10 px-4 py-2 rounded-lg text-sm transition-colors"
+                >
+                    <Plus className="h-4 w-4" /> Add Reminder
+                </button>
+            </div>
+
+            <div className="grid gap-4">
+                {reminders?.map((reminder) => {
+                    const totalInterval = reminder.interval_km;
+                    const kmSinceLast = vehicle.current_odometer - reminder.last_performed_km;
+                    const percentage = Math.min(100, Math.max(0, (kmSinceLast / totalInterval) * 100));
+                    const isDue = reminder.is_due;
+
+                    return (
+                        <div key={reminder.id} className="bg-surface rounded-xl p-6 border border-white/5">
+                            <div className="flex justify-between items-start mb-4">
+                                <div>
+                                    <h3 className="text-xl font-bold">{reminder.name}</h3>
+                                    <p className="text-gray-400 text-sm">Every {reminder.interval_km.toLocaleString()} km</p>
+                                </div>
+                                {isDue ? (
+                                    <span className="px-3 py-1 bg-danger/20 text-danger rounded-full text-sm font-bold animate-pulse">DUE NOW</span>
+                                ) : (
+                                    <span className="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium">
+                                        {reminder.next_due_km - vehicle.current_odometer} km remaining
+                                    </span>
+                                )}
+                            </div>
+
+                            {/* Progress Bar */}
+                            <div className="relative h-4 bg-background rounded-full overflow-hidden mb-2">
+                                <div
+                                    className={`absolute top-0 left-0 h-full transition-all duration-1000 ${isDue ? 'bg-danger' : 'bg-primary'}`}
+                                    style={{ width: `${percentage}%` }}
+                                />
+                            </div>
+                            <div className="flex justify-between text-xs text-gray-500 font-mono">
+                                <span>Last: {reminder.last_performed_km} km</span>
+                                <span>Due: {reminder.next_due_km} km</span>
+                            </div>
+                        </div>
+                    );
+                })}
+                {reminders?.length === 0 && (
+                    <div className="text-center py-12 text-gray-500 bg-surface/30 rounded-xl border border-dashed border-white/10">
+                        No reminders set. Add one to get started!
+                    </div>
+                )}
+            </div>
+
+            {/* Log Modal */}
+            {isLogModalOpen && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-surface rounded-2xl w-full max-w-md p-6 border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold">Log Trip</h2>
+                            <button onClick={() => setIsLogModalOpen(false)}><X className="h-6 w-6 text-gray-400" /></button>
+                        </div>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            logMutation.mutate(parseInt(new FormData(e.target).get('reading')));
+                        }}>
+                            <label className="block text-sm font-medium text-gray-400 mb-1">New Odometer Reading</label>
+                            <input
+                                name="reading"
+                                type="number"
+                                defaultValue={vehicle.current_odometer}
+                                min={vehicle.current_odometer}
+                                required
+                                className="w-full bg-background border border-white/10 rounded-lg p-3 text-white text-2xl font-mono focus:border-primary focus:outline-none mb-4"
+                            />
+                            <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold">Update</button>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Reminder Modal */}
+            {isReminderModalOpen && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-surface rounded-2xl w-full max-w-md p-6 border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold">Add Maintenance Reminder</h2>
+                            <button onClick={() => setIsReminderModalOpen(false)}><X className="h-6 w-6 text-gray-400" /></button>
+                        </div>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            const fd = new FormData(e.target);
+                            const lastPerformedInput = fd.get('last_performed');
+                            const lastPerformed = lastPerformedInput === '' ? vehicle.current_odometer : parseInt(lastPerformedInput);
+
+                            reminderMutation.mutate({
+                                name: fd.get('name'),
+                                interval_km: parseInt(fd.get('interval')),
+                                last_performed_km: lastPerformed,
+                            });
+                        }}>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-400 mb-1">Task Name</label>
+                                    <input name="name" required placeholder="e.g. Oil Change" className="w-full bg-background border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-400 mb-1">Interval (km)</label>
+                                    <input name="interval" type="number" required placeholder="3000" className="w-full bg-background border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none" />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-400 mb-1">Last Performed At (km)</label>
+                                    <input name="last_performed" type="number" defaultValue={vehicle.current_odometer} className="w-full bg-background border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none" />
+                                    <p className="text-xs text-gray-500 mt-1">Defaults to current odometer if empty.</p>
+                                </div>
+                                <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold mt-2">Set Reminder</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
