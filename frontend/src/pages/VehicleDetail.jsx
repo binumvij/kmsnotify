@@ -103,6 +103,8 @@ export default function VehicleDetail() {
                                 </div>
                                 {isDue ? (
                                     <span className="px-3 py-1 bg-danger/20 text-danger rounded-full text-sm font-bold animate-pulse">DUE NOW</span>
+                                ) : (reminder.next_due_km - vehicle.current_odometer <= 500) ? (
+                                    <span className="px-3 py-1 bg-orange-500/20 text-orange-500 rounded-full text-sm font-bold">DUE SOON</span>
                                 ) : (
                                     <span className="px-3 py-1 bg-primary/20 text-primary rounded-full text-sm font-medium">
                                         {reminder.next_due_km - vehicle.current_odometer} km remaining
@@ -113,7 +115,9 @@ export default function VehicleDetail() {
                             {/* Progress Bar */}
                             <div className="relative h-4 bg-background rounded-full overflow-hidden mb-2">
                                 <div
-                                    className={`absolute top-0 left-0 h-full transition-all duration-1000 ${isDue ? 'bg-danger' : 'bg-primary'}`}
+                                    className={`absolute top-0 left-0 h-full transition-all duration-1000 ${isDue ? 'bg-danger' :
+                                            (reminder.next_due_km - vehicle.current_odometer <= 500) ? 'bg-orange-500' : 'bg-primary'
+                                        }`}
                                     style={{ width: `${percentage}%` }}
                                 />
                             </div>

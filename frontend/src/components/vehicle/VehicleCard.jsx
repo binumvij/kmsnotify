@@ -11,6 +11,7 @@ export default function VehicleCard({ vehicle }) {
     });
 
     const hasDueReminders = reminders?.some(r => r.is_due);
+    const hasNearingReminders = reminders?.some(r => !r.is_due && (r.next_due_km - vehicle.current_odometer <= 500));
 
     return (
         <Link
@@ -25,12 +26,14 @@ export default function VehicleCard({ vehicle }) {
                         <Car className="h-8 w-8 text-primary" />
                     )}
                 </div>
-                <div className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${hasDueReminders
-                        ? 'bg-danger/20 text-danger'
-                        : 'bg-primary/20 text-primary'
+                <div className={`px-3 py-1 rounded-full text-xs font-medium flex items-center gap-1 ${hasDueReminders ? 'bg-danger/20 text-danger' :
+                        hasNearingReminders ? 'bg-orange-500/20 text-orange-500' :
+                            'bg-primary/20 text-primary'
                     }`}>
                     {hasDueReminders ? (
                         <><AlertTriangle className="h-3 w-3" /> Maintenance Due</>
+                    ) : hasNearingReminders ? (
+                        <><AlertTriangle className="h-3 w-3" /> Due Soon</>
                     ) : (
                         <><CheckCircle className="h-3 w-3" /> All Good</>
                     )}

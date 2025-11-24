@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: kmsnotify-backend
+    command: gunicorn --bind 0.0.0.0:8000 config.wsgi:application
+    volumes:
+      - ./backend:/app
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./backend/.env.example # Using example for now, user should create .env
+    environment:
+      - DEBUG=1 # Set to 0 in production
+      - FRONTEND_URL=http://localhost
+      - ALLOWED_HOSTS=localhost,127.0.0.1,backend,*
+    restart: always
+
+  frontend:
+    build: ./frontend
+    container_name: kmsnotify-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    restart: always

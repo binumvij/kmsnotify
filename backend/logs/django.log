@@ -1,0 +1,498 @@
+INFO 2025-11-20 14:48:06,485 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:49:57,881 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:51:11,865 basehttp "GET /api/health HTTP/1.1" 200 66
+INFO 2025-11-20 14:51:12,771 basehttp "POST /api/auth/register HTTP/1.1" 200 697
+WARNING 2025-11-20 14:51:12,781 log Unauthorized: /api/auth/me
+WARNING 2025-11-20 14:51:12,782 basehttp "GET /api/auth/me HTTP/1.1" 401 71
+INFO 2025-11-20 14:51:28,638 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:51:28,688 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:51:30,084 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:51:30,250 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:51:41,746 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:51:41,782 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:51:43,369 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:51:43,428 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:51:53,381 basehttp "GET /api/health HTTP/1.1" 200 66
+INFO 2025-11-20 14:51:54,292 basehttp "POST /api/auth/register HTTP/1.1" 200 697
+WARNING 2025-11-20 14:51:54,302 log Unauthorized: /api/auth/me
+WARNING 2025-11-20 14:51:54,303 basehttp "GET /api/auth/me HTTP/1.1" 401 71
+INFO 2025-11-20 14:52:19,711 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:52:20,064 autoreload D:\Binu\kmsnotify\backend\api\auth_endpoints.py changed, reloading.
+INFO 2025-11-20 14:52:21,053 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:52:21,620 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:52:33,927 basehttp "GET /api/health HTTP/1.1" 200 66
+INFO 2025-11-20 14:52:34,861 basehttp "POST /api/auth/register HTTP/1.1" 200 697
+INFO 2025-11-20 14:52:34,872 basehttp "GET /api/auth/me HTTP/1.1" 200 187
+ERROR 2025-11-20 14:52:34,879 errors Cannot assign "<SimpleLazyObject: <django.contrib.auth.models.AnonymousUser object at 0x0000028FA92B74D0>>": "Vehicle.owner" must be a "User" instance.
+Traceback (most recent call last):
+  File "D:\Binu\kmsnotify\backend\venv\Lib\site-packages\ninja\operation.py", line 134, in run
+    result = self.view_func(request, **values)
+  File "D:\Binu\kmsnotify\backend\api\api.py", line 91, in create_vehicle
+    vehicle = Vehicle.objects.create(owner=request.user, **payload.dict())
+  File "D:\Binu\kmsnotify\backend\venv\Lib\site-packages\django\db\models\manager.py", line 87, in manager_method
+    return getattr(self.get_queryset(), name)(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "D:\Binu\kmsnotify\backend\venv\Lib\site-packages\django\db\models\query.py", line 663, in create
+    obj = self.model(**kwargs)
+  File "D:\Binu\kmsnotify\backend\venv\Lib\site-packages\django\db\models\base.py", line 545, in __init__
+    _setattr(self, field.name, rel_obj)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Binu\kmsnotify\backend\venv\Lib\site-packages\django\db\models\fields\related_descriptors.py", line 291, in __set__
+    raise ValueError(
+    ...<7 lines>...
+    )
+ValueError: Cannot assign "<SimpleLazyObject: <django.contrib.auth.models.AnonymousUser object at 0x0000028FA92B74D0>>": "Vehicle.owner" must be a "User" instance.
+ERROR 2025-11-20 14:52:34,889 log Internal Server Error: /api/vehicles
+ERROR 2025-11-20 14:52:34,890 basehttp "POST /api/vehicles HTTP/1.1" 500 1227
+WARNING 2025-11-20 14:52:39,493 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:52:39,496 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:52:39,498 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+WARNING 2025-11-20 14:52:39,498 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:52:40,524 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:52:40,525 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:52:40,527 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:52:40,527 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+WARNING 2025-11-20 14:53:01,661 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:53:01,667 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:53:01,670 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:53:01,676 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+INFO 2025-11-20 14:53:07,078 autoreload D:\Binu\kmsnotify\backend\api\api.py changed, reloading.
+INFO 2025-11-20 14:53:07,324 autoreload D:\Binu\kmsnotify\backend\api\api.py changed, reloading.
+INFO 2025-11-20 14:53:08,397 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:53:08,822 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 14:53:17,859 basehttp "GET /api/health HTTP/1.1" 200 66
+INFO 2025-11-20 14:53:19,168 basehttp "POST /api/auth/register HTTP/1.1" 200 697
+INFO 2025-11-20 14:53:19,183 basehttp "GET /api/auth/me HTTP/1.1" 200 187
+INFO 2025-11-20 14:53:19,204 basehttp "POST /api/vehicles HTTP/1.1" 200 165
+INFO 2025-11-20 14:53:19,226 basehttp "GET /api/vehicles HTTP/1.1" 200 167
+INFO 2025-11-20 14:53:19,245 basehttp "POST /api/vehicles/17/reminders HTTP/1.1" 200 117
+INFO 2025-11-20 14:53:19,274 basehttp "POST /api/vehicles/17/log HTTP/1.1" 200 48
+INFO 2025-11-20 14:53:19,296 basehttp "GET /api/dashboard/stats HTTP/1.1" 200 88
+INFO 2025-11-20 14:53:19,303 basehttp "POST /api/auth/refresh HTTP/1.1" 200 245
+INFO 2025-11-20 14:53:19,319 basehttp "POST /api/auth/verify-token HTTP/1.1" 200 102
+INFO 2025-11-20 14:53:22,198 basehttp "POST /api/auth/change-password HTTP/1.1" 200 75
+INFO 2025-11-20 14:53:23,384 basehttp "POST /api/auth/login HTTP/1.1" 200 697
+INFO 2025-11-20 14:53:23,411 basehttp "POST /api/auth/logout HTTP/1.1" 200 69
+WARNING 2025-11-20 14:53:23,432 log Unauthorized: /api/auth/refresh
+WARNING 2025-11-20 14:53:23,433 basehttp "POST /api/auth/refresh HTTP/1.1" 401 80
+INFO 2025-11-20 14:53:23,443 basehttp "GET /api/auth/check-username/newuser123 HTTP/1.1" 200 96
+WARNING 2025-11-20 14:53:23,448 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:53:23,448 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:11,185 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:54:11,186 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:11,188 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:54:11,190 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:13,171 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:54:13,173 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:14,182 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:54:14,183 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:16,192 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:54:16,193 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:17,600 log Unauthorized: /api/vehicles/13
+WARNING 2025-11-20 14:54:17,603 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:54:17,605 basehttp "GET /api/vehicles/13 HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:17,607 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:18,645 log Unauthorized: /api/vehicles/13
+WARNING 2025-11-20 14:54:18,646 log Unauthorized: /api/vehicles/13/reminders
+WARNING 2025-11-20 14:54:18,647 basehttp "GET /api/vehicles/13/reminders HTTP/1.1" 401 26
+WARNING 2025-11-20 14:54:18,647 basehttp "GET /api/vehicles/13 HTTP/1.1" 401 26
+WARNING 2025-11-20 14:55:28,991 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:55:28,992 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 14:55:30,005 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 14:55:30,006 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+INFO 2025-11-20 14:55:35,012 basehttp "OPTIONS /api/auth/login?username=binumvij HTTP/1.1" 200 0
+WARNING 2025-11-20 14:55:35,016 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:55:35,017 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+INFO 2025-11-20 14:55:48,000 autoreload Watching for file changes with StatReloader
+WARNING 2025-11-20 14:55:48,681 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:55:48,682 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+WARNING 2025-11-20 14:55:51,404 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:55:51,405 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+WARNING 2025-11-20 14:55:54,420 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:55:54,421 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+INFO 2025-11-20 14:56:00,593 basehttp "OPTIONS /api/auth/login?username=binumvij%5C HTTP/1.1" 200 0
+WARNING 2025-11-20 14:56:00,598 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:56:00,598 basehttp "POST /api/auth/login?username=binumvij%5C HTTP/1.1" 422 184
+WARNING 2025-11-20 14:56:03,969 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:56:03,970 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+WARNING 2025-11-20 14:56:10,598 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:56:10,599 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+INFO 2025-11-20 14:57:49,259 autoreload Watching for file changes with StatReloader
+WARNING 2025-11-20 14:58:16,969 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:58:16,970 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+WARNING 2025-11-20 14:58:19,140 log Unprocessable Content: /api/auth/login
+WARNING 2025-11-20 14:58:19,141 basehttp "POST /api/auth/login?username=binumvij HTTP/1.1" 422 184
+WARNING 2025-11-20 15:00:18,126 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:18,128 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:19,193 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:19,312 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:21,425 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:21,427 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:25,462 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:25,470 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:27,574 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:27,575 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:28,610 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:28,682 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:30,721 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:30,723 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:34,749 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:34,770 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:48,040 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:48,041 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:49,145 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:49,147 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:51,223 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:51,226 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:55,189 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:55,198 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:56,243 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:56,249 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:00:58,360 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:00:58,374 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:02,497 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:02,506 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:20,096 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:20,122 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:21,220 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:21,235 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:23,282 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:23,284 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:27,320 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:27,328 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:35,890 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:35,892 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:36,910 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:36,912 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:38,939 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:38,943 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:01:42,997 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:01:43,003 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:10,725 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:10,727 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:10,825 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:10,827 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:11,755 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:11,762 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:11,845 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:11,846 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:13,771 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:13,772 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:13,865 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:13,865 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:17,779 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:17,780 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:17,872 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:17,872 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:23,374 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:23,399 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:23,615 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:23,617 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:24,417 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:24,418 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:24,691 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:24,694 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:24,999 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,008 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:25,309 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,320 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:25,604 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,605 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:25,610 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,612 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:25,901 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,902 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:25,907 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:25,909 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,189 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,190 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,223 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,224 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,479 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,481 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,492 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,493 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,738 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,739 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:26,781 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:26,782 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,022 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,023 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,050 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,051 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,311 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,312 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,319 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,323 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,569 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,570 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,571 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,572 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,849 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,853 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:27,858 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:27,859 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,154 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,155 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,159 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,160 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,450 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,451 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,485 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,488 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,758 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,760 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:28,808 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:28,809 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,092 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,093 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,097 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,101 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,392 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,393 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,397 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,401 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,680 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,686 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:29,846 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:29,855 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:30,061 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:30,072 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:30,396 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:30,401 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:30,485 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:30,488 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:30,771 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:30,776 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:30,871 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:30,874 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:31,190 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:31,192 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:31,293 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:31,304 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:31,656 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:31,674 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:31,896 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:31,898 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:31,956 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:31,957 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,210 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,212 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,217 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,219 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,584 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,585 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,589 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,592 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,882 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,885 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:32,893 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:32,896 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,155 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,156 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,160 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,163 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,439 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,451 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,493 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,494 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,723 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,724 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:33,752 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:33,753 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,020 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,022 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,025 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,027 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,323 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,324 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,332 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,333 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,610 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,611 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,618 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,620 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:34,956 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:34,976 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,008 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,010 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,307 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,309 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,313 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,314 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,608 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,610 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,622 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,624 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,903 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,904 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:35,907 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:35,908 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,209 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,211 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,224 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,227 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,539 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,548 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,574 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,576 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,857 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,858 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:36,868 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:36,872 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,191 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,192 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,195 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,197 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,533 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,535 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,538 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,539 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,838 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,839 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:37,843 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:37,845 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,154 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,156 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,167 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,169 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,472 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,474 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,477 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,481 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,769 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,770 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:38,773 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:38,773 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:39,070 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:39,071 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:39,074 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:39,075 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:39,372 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:39,374 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:39,378 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:39,381 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:40,126 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:40,140 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+WARNING 2025-11-20 15:06:40,489 log Unauthorized: /api/vehicles
+WARNING 2025-11-20 15:06:40,495 basehttp "GET /api/vehicles HTTP/1.1" 401 26
+INFO 2025-11-20 15:14:51,274 basehttp "OPTIONS /api/auth/login HTTP/1.1" 200 0
+WARNING 2025-11-20 15:14:52,355 log Unauthorized: /api/auth/login
+WARNING 2025-11-20 15:14:52,356 basehttp "POST /api/auth/login HTTP/1.1" 401 76
+WARNING 2025-11-20 15:15:03,450 log Unauthorized: /api/auth/login
+WARNING 2025-11-20 15:15:03,451 basehttp "POST /api/auth/login HTTP/1.1" 401 76
+WARNING 2025-11-20 15:15:15,028 log Unauthorized: /api/auth/login
+WARNING 2025-11-20 15:15:15,041 basehttp "POST /api/auth/login HTTP/1.1" 401 76
+INFO 2025-11-20 15:24:55,120 basehttp "POST /api/auth/login HTTP/1.1" 200 668
+INFO 2025-11-20 15:24:55,552 basehttp "OPTIONS /api/vehicles HTTP/1.1" 200 0
+INFO 2025-11-20 15:24:55,596 basehttp "GET /api/vehicles HTTP/1.1" 200 2
+INFO 2025-11-20 15:29:11,681 basehttp "POST /api/auth/login HTTP/1.1" 200 668
+INFO 2025-11-20 15:29:11,729 basehttp "GET /api/vehicles HTTP/1.1" 200 2
+INFO 2025-11-20 15:29:29,816 basehttp "POST /api/vehicles HTTP/1.1" 200 140
+INFO 2025-11-20 15:29:29,833 basehttp "GET /api/vehicles HTTP/1.1" 200 142
+INFO 2025-11-20 15:29:30,161 basehttp "OPTIONS /api/vehicles/18/reminders HTTP/1.1" 200 0
+INFO 2025-11-20 15:29:30,168 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:29:30,986 basehttp "OPTIONS /api/vehicles/18 HTTP/1.1" 200 0
+INFO 2025-11-20 15:29:31,005 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:29:31,006 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:15,615 basehttp "POST /api/vehicles/18/reminders HTTP/1.1" 200 119
+INFO 2025-11-20 15:30:15,629 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:15,629 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:27,562 basehttp "OPTIONS /api/vehicles/18/log HTTP/1.1" 200 0
+INFO 2025-11-20 15:30:27,582 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:30:27,597 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:27,597 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:27,605 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:27,606 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:34,770 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:30:34,785 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:34,785 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:34,798 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:34,798 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:40,523 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:30:40,535 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:40,539 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:40,547 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:40,547 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 121
+INFO 2025-11-20 15:30:45,471 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:30:45,488 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:45,488 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:30:45,496 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:45,496 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:30:56,974 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:30:57,019 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:30:57,020 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:30:57,039 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:30:57,040 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:31:02,457 basehttp "GET /api/vehicles HTTP/1.1" 200 142
+INFO 2025-11-20 15:31:02,457 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:03,384 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:31:03,387 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:05,478 basehttp "POST /api/vehicles/18/log HTTP/1.1" 200 50
+INFO 2025-11-20 15:31:05,525 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:31:05,525 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:05,548 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:31:05,550 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:16,859 basehttp "GET /api/vehicles HTTP/1.1" 200 142
+INFO 2025-11-20 15:31:16,859 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:17,648 basehttp "GET /api/vehicles/18 HTTP/1.1" 200 140
+INFO 2025-11-20 15:31:17,648 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:20,431 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:31:20,433 basehttp "GET /api/vehicles HTTP/1.1" 200 142
+INFO 2025-11-20 15:35:34,522 basehttp "OPTIONS /api/auth/register HTTP/1.1" 200 0
+INFO 2025-11-20 15:35:37,796 basehttp "POST /api/auth/register HTTP/1.1" 200 683
+INFO 2025-11-20 15:35:37,938 basehttp "GET /api/vehicles HTTP/1.1" 200 2
+WARNING 2025-11-20 15:38:03,683 log Bad Request: /api/auth/register
+WARNING 2025-11-20 15:38:03,683 basehttp "POST /api/auth/register HTTP/1.1" 400 82
+INFO 2025-11-20 15:38:22,088 basehttp "POST /api/auth/register HTTP/1.1" 200 689
+INFO 2025-11-20 15:38:22,120 basehttp "GET /api/vehicles HTTP/1.1" 200 2
+INFO 2025-11-20 15:38:31,207 basehttp "POST /api/vehicles HTTP/1.1" 200 148
+INFO 2025-11-20 15:38:31,228 basehttp "GET /api/vehicles HTTP/1.1" 200 150
+INFO 2025-11-20 15:38:31,249 basehttp "OPTIONS /api/vehicles/19/reminders HTTP/1.1" 200 0
+INFO 2025-11-20 15:38:31,255 basehttp "GET /api/vehicles/19/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:38:32,264 basehttp "OPTIONS /api/vehicles/19 HTTP/1.1" 200 0
+INFO 2025-11-20 15:38:32,269 basehttp "GET /api/vehicles/19/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:38:32,279 basehttp "GET /api/vehicles/19 HTTP/1.1" 200 148
+INFO 2025-11-20 15:38:40,957 basehttp "GET /api/vehicles/19/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:38:40,957 basehttp "GET /api/vehicles HTTP/1.1" 200 150
+INFO 2025-11-20 15:42:47,680 autoreload D:\Binu\kmsnotify\backend\config\settings.py changed, reloading.
+INFO 2025-11-20 15:42:48,070 autoreload D:\Binu\kmsnotify\backend\config\settings.py changed, reloading.
+INFO 2025-11-20 15:42:50,165 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 15:42:50,251 autoreload Watching for file changes with StatReloader
+INFO 2025-11-20 15:48:26,585 notifications Daily reminder sent to test_user_145111@example.com
+INFO 2025-11-20 15:48:26,587 notifications Daily reminder sent to test_user_145153@example.com
+INFO 2025-11-20 15:48:26,588 notifications Daily reminder sent to test_user_145233@example.com
+INFO 2025-11-20 15:48:26,590 notifications Daily reminder sent to test_user_145317@example.com
+INFO 2025-11-20 15:48:26,593 notifications Daily reminder sent to demo@example.com
+INFO 2025-11-20 15:48:26,595 notifications Daily reminder sent to test@example.com
+INFO 2025-11-20 15:48:26,597 notifications Daily reminder sent to binumvij68@gmail.com
+INFO 2025-11-20 15:48:55,023 notifications Maintenance alert sent to demo@example.com for Unicorn
+INFO 2025-11-20 15:48:55,026 notifications Maintenance alert sent to demo@example.com for Test Bike
+INFO 2025-11-20 15:48:55,028 notifications Maintenance alert sent to demo@example.com for Test Bike
+INFO 2025-11-20 15:49:59,865 basehttp "POST /api/auth/login HTTP/1.1" 200 689
+INFO 2025-11-20 15:49:59,902 basehttp "GET /api/vehicles/19/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:49:59,928 basehttp "GET /api/vehicles HTTP/1.1" 200 150
+INFO 2025-11-20 15:50:01,637 basehttp "GET /api/vehicles/19 HTTP/1.1" 200 148
+INFO 2025-11-20 15:50:01,637 basehttp "GET /api/vehicles/19/reminders HTTP/1.1" 200 2
+INFO 2025-11-20 15:52:54,430 basehttp "POST /api/auth/login HTTP/1.1" 200 668
+INFO 2025-11-20 15:52:54,642 basehttp "GET /api/vehicles HTTP/1.1" 200 286
+INFO 2025-11-20 15:52:54,802 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:52:55,144 basehttp "OPTIONS /api/vehicles/20/reminders HTTP/1.1" 200 0
+INFO 2025-11-20 15:52:55,181 basehttp "GET /api/vehicles/20/reminders HTTP/1.1" 200 255
+INFO 2025-11-20 15:53:52,533 basehttp "OPTIONS /api/vehicles/20 HTTP/1.1" 200 0
+INFO 2025-11-20 15:53:52,579 basehttp "GET /api/vehicles/20 HTTP/1.1" 200 142
+INFO 2025-11-20 15:53:52,588 basehttp "GET /api/vehicles/20/reminders HTTP/1.1" 200 255
+INFO 2025-11-20 15:56:53,856 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:56:53,856 basehttp "GET /api/vehicles/20/reminders HTTP/1.1" 200 255
+INFO 2025-11-20 15:56:53,872 basehttp "GET /api/vehicles HTTP/1.1" 200 286
+INFO 2025-11-20 15:56:54,957 basehttp "GET /api/vehicles/20 HTTP/1.1" 200 142
+INFO 2025-11-20 15:56:54,959 basehttp "GET /api/vehicles/20/reminders HTTP/1.1" 200 255
+INFO 2025-11-20 15:56:56,231 basehttp "GET /api/vehicles/18/reminders HTTP/1.1" 200 120
+INFO 2025-11-20 15:56:56,233 basehttp "GET /api/vehicles HTTP/1.1" 200 286
+INFO 2025-11-20 15:56:56,233 basehttp "GET /api/vehicles/20/reminders HTTP/1.1" 200 255
+WARNING 2025-11-21 17:39:11,529 log Bad Request: /api/auth/register
+WARNING 2025-11-21 17:51:14,628 log Unauthorized: /api/auth/login
+WARNING 2025-11-21 17:51:41,069 log Unauthorized: /api/auth/login
+WARNING 2025-11-21 17:53:05,079 log Unauthorized: /api/auth/login
+WARNING 2025-11-21 17:54:40,198 log Unauthorized: /api/auth/login
+WARNING 2025-11-21 17:57:42,931 log Bad Request: /api/auth/register
