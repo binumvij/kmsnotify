@@ -31,6 +31,20 @@ class MaintenanceReminder(models.Model):
     def __str__(self):
         return f"{self.name} for {self.vehicle.name} - Due at {self.next_due_km}"
 
+class VehicleNote(models.Model):
+    """Independent notes/reminders for mechanics or general vehicle maintenance"""
+    vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='notes')
+    title = models.CharField(max_length=200)
+    content = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+    
+    def __str__(self):
+        return f"{self.title} - {self.vehicle.name}"
+
 class OdometerLog(models.Model):
     vehicle = models.ForeignKey(Vehicle, on_delete=models.CASCADE, related_name='logs')
     reading = models.IntegerField()

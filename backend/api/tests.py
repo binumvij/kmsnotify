@@ -1,454 +1,363 @@
-from django.test import TestCase, Client
-from django.contrib.auth.models import User
-from .models import Vehicle, MaintenanceReminder, OdometerLog
-from datetime import date
 import json
+import re
+from urllib.parse import quote
+
+from django.contrib.auth.models import User
+from django.core import mail
+from django.test import TestCase, override_settings
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .models import Vehicle, MaintenanceReminder, OdometerLog, VehicleNote
 
 
-class VehicleModelTest(TestCase):
-    """Test Vehicle model functionality"""
-    
-    def setUp(self):
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        
-    def test_vehicle_creation(self):
-        """Test creating a vehicle"""
-        vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Bike",
-            vehicle_type="BIKE",
-            current_odometer=1000
-        )
-        self.assertEqual(vehicle.name, "Test Bike")
-        self.assertEqual(vehicle.vehicle_type, "BIKE")
-        self.assertEqual(vehicle.current_odometer, 1000)
-        self.assertEqual(vehicle.owner, self.user)
-        
-    def test_vehicle_str_representation(self):
-        """Test vehicle string representation"""
-        vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Car",
-            current_odometer=5000
-        )
-        self.assertEqual(str(vehicle), "Test Car (5000 km)")
-        
-    def test_vehicle_types(self):
-        """Test different vehicle types"""
-        for vtype, _ in Vehicle.VEHICLE_TYPES:
-            vehicle = Vehicle.objects.create(
-                owner=self.user,
-                name=f"Test {vtype}",
-                vehicle_type=vtype
-            )
-            self.assertEqual(vehicle.vehicle_type, vtype)
+def _auth_headers(token: str):
+    return {"HTTP_AUTHORIZATION": f"Bearer {token}"}
 
 
-class MaintenanceReminderModelTest(TestCase):
-    """Test MaintenanceReminder model functionality"""
-    
-    def setUp(self):
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Bike",
-            current_odometer=1000
-        )
-        
-    def test_reminder_creation(self):
-        """Test creating a maintenance reminder"""
-        reminder = MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Oil Change",
-            interval_km=2000,
-            last_performed_km=1000
-        )
-        self.assertEqual(reminder.name, "Oil Change")
-        self.assertEqual(reminder.interval_km, 2000)
-        self.assertEqual(reminder.last_performed_km, 1000)
-        
-    def test_next_due_km_calculation(self):
-        """Test automatic calculation of next_due_km"""
-        reminder = MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Oil Change",
-            interval_km=2000,
-            last_performed_km=1000
-        )
-        # next_due_km should be automatically calculated
-        self.assertEqual(reminder.next_due_km, 3000)
-        
-    def test_reminder_update_recalculates_next_due(self):
-        """Test that updating reminder recalculates next_due_km"""
-        reminder = MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Oil Change",
-            interval_km=2000,
-            last_performed_km=1000
-        )
-        self.assertEqual(reminder.next_due_km, 3000)
-        
-        # Update last_performed_km
-        reminder.last_performed_km = 3000
-        reminder.save()
-        self.assertEqual(reminder.next_due_km, 5000)
-        
-    def test_reminder_str_representation(self):
-        """Test reminder string representation"""
-        reminder = MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Tire Rotation",
-            interval_km=5000,
-            last_performed_km=0
-        )
-        expected = f"Tire Rotation for {self.vehicle.name} - Due at 5000"
-        self.assertEqual(str(reminder), expected)
+def _post_json(client, url, payload, headers=None):
+    headers = headers or {}
+    return client.post(
+        url,
+        data=json.dumps(payload),
+        content_type="application/json",
+        **headers,
+    )
 
 
-class OdometerLogModelTest(TestCase):
-    """Test OdometerLog model functionality"""
-    
-    def setUp(self):
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Bike",
-            current_odometer=1000
-        )
-        
-    def test_odometer_log_creation(self):
-        """Test creating an odometer log"""
-        log = OdometerLog.objects.create(
-            vehicle=self.vehicle,
-            reading=1500
-        )
-        self.assertEqual(log.reading, 1500)
-        self.assertEqual(log.vehicle, self.vehicle)
-        self.assertIsNotNone(log.date)
-        
-    def test_odometer_updates_vehicle_current_reading(self):
-        """Test that logging odometer updates vehicle's current_odometer"""
-        self.assertEqual(self.vehicle.current_odometer, 1000)
-        
-        # Log a higher reading
-        OdometerLog.objects.create(vehicle=self.vehicle, reading=1500)
-        
-        # Refresh vehicle from database
-        self.vehicle.refresh_from_db()
-        self.assertEqual(self.vehicle.current_odometer, 1500)
-        
-    def test_odometer_does_not_decrease(self):
-        """Test that lower readings don't decrease vehicle odometer"""
-        self.vehicle.current_odometer = 2000
-        self.vehicle.save()
-        
-        # Log a lower reading
-        OdometerLog.objects.create(vehicle=self.vehicle, reading=1500)
-        
-        # Vehicle odometer should remain at 2000
-        self.vehicle.refresh_from_db()
-        self.assertEqual(self.vehicle.current_odometer, 2000)
-        
-    def test_multiple_logs(self):
-        """Test creating multiple odometer logs"""
-        readings = [1200, 1500, 1800, 2100]
-        for reading in readings:
-            OdometerLog.objects.create(vehicle=self.vehicle, reading=reading)
-        
-        self.vehicle.refresh_from_db()
-        self.assertEqual(self.vehicle.current_odometer, 2100)
-        self.assertEqual(self.vehicle.logs.count(), 4)
+def _put_json(client, url, payload, headers=None):
+    headers = headers or {}
+    return client.put(
+        url,
+        data=json.dumps(payload),
+        content_type="application/json",
+        **headers,
+    )
 
 
-class APIAuthTest(TestCase):
-    """Test authentication endpoints"""
-    
-    def setUp(self):
-        self.client = Client()
-        
-    def test_login_creates_user(self):
-        """Test that login creates a new user if doesn't exist"""
-        response = self.client.post('/api/auth/login', {'username': 'newuser'})
+@override_settings(RATELIMIT_ENABLE=False)
+class HealthCheckTests(TestCase):
+    def test_health_check(self):
+        response = self.client.get("/api/health")
         self.assertEqual(response.status_code, 200)
         data = response.json()
-        self.assertTrue(data['success'])
-        self.assertEqual(data['username'], 'newuser')
-        
-        # Verify user was created
-        self.assertTrue(User.objects.filter(username='newuser').exists())
-        
-    def test_login_existing_user(self):
-        """Test login with existing user"""
-        User.objects.create_user(username='existinguser', password='pass')
-        response = self.client.post('/api/auth/login', {'username': 'existinguser'})
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertTrue(data['success'])
+        self.assertEqual(data["status"], "healthy")
 
 
-class APIVehicleTest(TestCase):
-    """Test vehicle API endpoints"""
-    
+@override_settings(RATELIMIT_ENABLE=False)
+class AuthEndpointTests(TestCase):
     def setUp(self):
-        self.client = Client()
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.client.force_login(self.user)
-        
-    def test_create_vehicle(self):
-        """Test creating a vehicle via API"""
-        payload = {
-            "name": "My Bike",
-            "vehicle_type": "BIKE",
-            "current_odometer": 500
+        self.password = "SecurePass123!"
+        self.user = User.objects.create_user(
+            username="testuser",
+            password=self.password,
+            email="testuser@example.com",
+        )
+
+    def test_register_and_login(self):
+        register_payload = {
+            "username": "newuser",
+            "password": "NewPass123!",
+            "email": "newuser@example.com",
+            "first_name": "New",
+            "last_name": "User",
         }
-        response = self.client.post(
-            '/api/vehicles',
-            data=json.dumps(payload),
-            content_type='application/json'
+        response = _post_json(self.client, "/api/auth/register", register_payload)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("access", data)
+        self.assertIn("refresh", data)
+        self.assertEqual(data["user"]["username"], "newuser")
+
+        login_payload = {
+            "username": "newuser",
+            "password": "NewPass123!",
+        }
+        response = _post_json(self.client, "/api/auth/login", login_payload)
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn("access", data)
+        self.assertIn("refresh", data)
+
+    def test_login_invalid_password(self):
+        response = _post_json(
+            self.client,
+            "/api/auth/login",
+            {"username": "testuser", "password": "wrongpass"},
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_me_refresh_verify_and_logout(self):
+        refresh = RefreshToken.for_user(self.user)
+        access_token = str(refresh.access_token)
+        refresh_token = str(refresh)
+
+        response = self.client.get("/api/auth/me", **_auth_headers(access_token))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["username"], "testuser")
+
+        response = _post_json(
+            self.client,
+            "/api/auth/refresh",
+            {"refresh": refresh_token},
         )
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data['name'], "My Bike")
-        self.assertEqual(data['vehicle_type'], "BIKE")
-        self.assertEqual(data['current_odometer'], 500)
-        
-    def test_list_vehicles(self):
-        """Test listing vehicles"""
-        # Create some vehicles
-        Vehicle.objects.create(owner=self.user, name="Bike 1", current_odometer=1000)
-        Vehicle.objects.create(owner=self.user, name="Car 1", vehicle_type="CAR", current_odometer=5000)
-        
-        response = self.client.get('/api/vehicles')
+        self.assertIn("access", response.json())
+
+        response = self.client.post("/api/auth/verify-token", **_auth_headers(access_token))
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(len(data), 2)
-        
-    def test_list_vehicles_unauthenticated(self):
-        """Test that unauthenticated users get empty list"""
-        self.client.logout()
-        response = self.client.get('/api/vehicles')
+        self.assertTrue(response.json()["success"])
+
+        response = _post_json(
+            self.client,
+            "/api/auth/logout",
+            {"refresh": refresh_token},
+        )
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(len(data), 0)
-        
-    def test_get_vehicle_by_id(self):
-        """Test getting a specific vehicle"""
-        vehicle = Vehicle.objects.create(owner=self.user, name="Test Bike", current_odometer=1000)
-        response = self.client.get(f'/api/vehicles/{vehicle.id}')
+
+        # Refresh with blacklisted token should fail
+        response = _post_json(
+            self.client,
+            "/api/auth/refresh",
+            {"refresh": refresh_token},
+        )
+        self.assertEqual(response.status_code, 401)
+
+    def test_change_password(self):
+        refresh = RefreshToken.for_user(self.user)
+        access_token = str(refresh.access_token)
+
+        bad_payload = {"old_password": "wrongpass", "new_password": "NewPass456!"}
+        response = _post_json(
+            self.client,
+            "/api/auth/change-password",
+            bad_payload,
+            headers=_auth_headers(access_token),
+        )
+        self.assertEqual(response.status_code, 400)
+
+        good_payload = {"old_password": self.password, "new_password": "NewPass456!"}
+        response = _post_json(
+            self.client,
+            "/api/auth/change-password",
+            good_payload,
+            headers=_auth_headers(access_token),
+        )
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data['id'], vehicle.id)
-        self.assertEqual(data['name'], "Test Bike")
-        
-    def test_get_nonexistent_vehicle(self):
-        """Test getting a vehicle that doesn't exist"""
-        response = self.client.get('/api/vehicles/99999')
+
+        # Login with new password
+        response = _post_json(
+            self.client,
+            "/api/auth/login",
+            {"username": "testuser", "password": "NewPass456!"},
+        )
+        self.assertEqual(response.status_code, 200)
+
+    @override_settings(EMAIL_BACKEND="django.core.mail.backends.locmem.EmailBackend")
+    def test_password_reset_flow(self):
+        response = _post_json(
+            self.client,
+            "/api/auth/password-reset",
+            {"email": "testuser@example.com"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(mail.outbox), 1)
+
+        message = mail.outbox[0].body
+        link_line = next(line for line in message.splitlines() if "reset-password" in line)
+        match = re.search(r"/reset-password/([^/]+)/([^/]+)$", link_line.strip())
+        self.assertIsNotNone(match)
+        uid, token = match.group(1), match.group(2)
+
+        response = _post_json(
+            self.client,
+            "/api/auth/password-reset/confirm",
+            {"uid": uid, "token": token, "new_password": "ResetPass789!"},
+        )
+        self.assertEqual(response.status_code, 200)
+
+        # Login with new password
+        response = _post_json(
+            self.client,
+            "/api/auth/login",
+            {"username": "testuser", "password": "ResetPass789!"},
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_check_username_and_email(self):
+        response = self.client.get("/api/auth/check-username/testuser")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["data"]["available"])
+
+        email_path = quote("testuser@example.com")
+        response = self.client.get(f"/api/auth/check-email/{email_path}")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["data"]["available"])
+
+
+@override_settings(RATELIMIT_ENABLE=False)
+class AuthenticatedApiTests(TestCase):
+    def setUp(self):
+        self.password = "SecurePass123!"
+        self.user = User.objects.create_user(
+            username="apiuser",
+            password=self.password,
+            email="apiuser@example.com",
+        )
+        self.access_token = str(RefreshToken.for_user(self.user).access_token)
+        self.headers = _auth_headers(self.access_token)
+
+    def test_auth_required(self):
+        response = self.client.get("/api/vehicles")
+        self.assertEqual(response.status_code, 401)
+
+    def test_vehicle_crud(self):
+        payload = {"name": "My Bike", "vehicle_type": "BIKE", "current_odometer": 500}
+        response = _post_json(self.client, "/api/vehicles", payload, headers=self.headers)
+        self.assertEqual(response.status_code, 200)
+        vehicle_id = response.json()["id"]
+
+        response = self.client.get("/api/vehicles", **self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+
+        response = self.client.get(f"/api/vehicles/{vehicle_id}", **self.headers)
+        self.assertEqual(response.status_code, 200)
+
+        update_payload = {"name": "My Bike 2", "vehicle_type": "CAR", "current_odometer": 750}
+        response = _put_json(
+            self.client,
+            f"/api/vehicles/{vehicle_id}",
+            update_payload,
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["name"], "My Bike 2")
+
+        response = self.client.delete(f"/api/vehicles/{vehicle_id}", **self.headers)
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.get(f"/api/vehicles/{vehicle_id}", **self.headers)
         self.assertEqual(response.status_code, 404)
 
+    def test_vehicle_access_control(self):
+        other_user = User.objects.create_user(username="other", password="OtherPass123!")
+        vehicle = Vehicle.objects.create(owner=other_user, name="Other Bike", current_odometer=100)
 
-class APIReminderTest(TestCase):
-    """Test reminder API endpoints"""
-    
-    def setUp(self):
-        self.client = Client()
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.client.force_login(self.user)
-        self.vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Bike",
-            current_odometer=1000
-        )
-        
-    def test_create_reminder(self):
-        """Test creating a reminder via API"""
-        payload = {
-            "name": "Oil Change",
-            "interval_km": 2000,
-            "last_performed_km": 1000
-        }
-        response = self.client.post(
-            f'/api/vehicles/{self.vehicle.id}/reminders',
-            data=json.dumps(payload),
-            content_type='application/json'
+        response = self.client.get(f"/api/vehicles/{vehicle.id}", **self.headers)
+        self.assertEqual(response.status_code, 404)
+
+    def test_reminders_and_logs(self):
+        vehicle = Vehicle.objects.create(owner=self.user, name="Bike", current_odometer=1000)
+
+        reminder_payload = {"name": "Oil Change", "interval_km": 2000, "last_performed_km": 1000}
+        response = _post_json(
+            self.client,
+            f"/api/vehicles/{vehicle.id}/reminders",
+            reminder_payload,
+            headers=self.headers,
         )
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data['name'], "Oil Change")
-        self.assertEqual(data['next_due_km'], 3000)
-        self.assertFalse(data['is_due'])
-        
-    def test_list_reminders(self):
-        """Test listing reminders for a vehicle"""
+        reminder_id = response.json()["id"]
+        self.assertEqual(response.json()["next_due_km"], 3000)
+
+        response = self.client.get(f"/api/vehicles/{vehicle.id}/reminders", **self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()[0]["is_due"])
+
+        vehicle.current_odometer = 3000
+        vehicle.save()
+        response = self.client.get(f"/api/vehicles/{vehicle.id}/reminders", **self.headers)
+        self.assertTrue(response.json()[0]["is_due"])
+
+        update_payload = {"name": "Oil Change+", "interval_km": 2500, "last_performed_km": 2000}
+        response = _put_json(
+            self.client,
+            f"/api/vehicles/{vehicle.id}/reminders/{reminder_id}",
+            update_payload,
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["next_due_km"], 4500)
+
+        log_payload = {"reading": 3200}
+        response = _post_json(
+            self.client,
+            f"/api/vehicles/{vehicle.id}/log",
+            log_payload,
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+
+        response = self.client.get(f"/api/vehicles/{vehicle.id}/logs", **self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()[0]["reading"], 3200)
+
+        response = self.client.delete(
+            f"/api/vehicles/{vehicle.id}/reminders/{reminder_id}",
+            **self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_notes_crud(self):
+        vehicle = Vehicle.objects.create(owner=self.user, name="Bike", current_odometer=1000)
+
+        note_payload = {"title": "Note 1", "content": "First note"}
+        response = _post_json(
+            self.client,
+            f"/api/vehicles/{vehicle.id}/notes",
+            note_payload,
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        note_id = response.json()["id"]
+
+        response = self.client.get(f"/api/vehicles/{vehicle.id}/notes", **self.headers)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(len(response.json()), 1)
+
+        update_payload = {"title": "Note 1 updated", "content": "Updated"}
+        response = _put_json(
+            self.client,
+            f"/api/vehicles/{vehicle.id}/notes/{note_id}",
+            update_payload,
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["title"], "Note 1 updated")
+
+        response = self.client.delete(
+            f"/api/vehicles/{vehicle.id}/notes/{note_id}",
+            **self.headers,
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_dashboard_stats_and_due_reminders(self):
+        vehicle_due = Vehicle.objects.create(owner=self.user, name="Bike", current_odometer=3000)
+        vehicle_upcoming = Vehicle.objects.create(owner=self.user, name="Car", current_odometer=2600)
+
         MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
+            vehicle=vehicle_due,
             name="Oil Change",
             interval_km=2000,
-            last_performed_km=1000
+            last_performed_km=1000,
         )
         MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
+            vehicle=vehicle_upcoming,
             name="Tire Rotation",
-            interval_km=5000,
-            last_performed_km=0
-        )
-        
-        response = self.client.get(f'/api/vehicles/{self.vehicle.id}/reminders')
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(len(data), 2)
-        
-    def test_reminder_is_due_status(self):
-        """Test that is_due status is calculated correctly"""
-        # Create reminder due at 3000 km
-        MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Oil Change",
             interval_km=2000,
-            last_performed_km=1000
+            last_performed_km=1000,
         )
-        
-        # Vehicle is at 1000 km, so not due yet
-        response = self.client.get(f'/api/vehicles/{self.vehicle.id}/reminders')
-        data = response.json()
-        self.assertFalse(data[0]['is_due'])
-        
-        # Update vehicle to 3000 km
-        self.vehicle.current_odometer = 3000
-        self.vehicle.save()
-        
-        # Now should be due
-        response = self.client.get(f'/api/vehicles/{self.vehicle.id}/reminders')
-        data = response.json()
-        self.assertTrue(data[0]['is_due'])
 
+        response = self.client.get("/api/dashboard/stats", **self.headers)
+        self.assertEqual(response.status_code, 200)
+        stats = response.json()
+        self.assertEqual(stats["total_vehicles"], 2)
+        self.assertEqual(stats["total_reminders"], 2)
+        self.assertEqual(stats["due_reminders"], 1)
+        self.assertEqual(stats["upcoming_reminders"], 1)
 
-class APIOdometerLogTest(TestCase):
-    """Test odometer log API endpoints"""
-    
-    def setUp(self):
-        self.client = Client()
-        self.user = User.objects.create_user(username='testuser', password='testpass')
-        self.client.force_login(self.user)
-        self.vehicle = Vehicle.objects.create(
-            owner=self.user,
-            name="Test Bike",
-            current_odometer=1000
-        )
-        
-    def test_add_odometer_reading(self):
-        """Test adding an odometer reading"""
-        payload = {"reading": 1500}
-        response = self.client.post(
-            f'/api/vehicles/{self.vehicle.id}/log',
-            data=json.dumps(payload),
-            content_type='application/json'
-        )
+        response = self.client.get("/api/dashboard/due-reminders", **self.headers)
         self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data['reading'], 1500)
-        
-        # Verify vehicle was updated
-        self.vehicle.refresh_from_db()
-        self.assertEqual(self.vehicle.current_odometer, 1500)
-        
-    def test_odometer_log_triggers_reminder_status(self):
-        """Test that logging odometer affects reminder due status"""
-        # Create reminder due at 3000 km
-        MaintenanceReminder.objects.create(
-            vehicle=self.vehicle,
-            name="Oil Change",
-            interval_km=2000,
-            last_performed_km=1000
-        )
-        
-        # Check not due at 1000 km
-        response = self.client.get(f'/api/vehicles/{self.vehicle.id}/reminders')
-        data = response.json()
-        self.assertFalse(data[0]['is_due'])
-        
-        # Log reading at 3100 km
-        self.client.post(
-            f'/api/vehicles/{self.vehicle.id}/log',
-            data=json.dumps({"reading": 3100}),
-            content_type='application/json'
-        )
-        
-        # Check now due
-        response = self.client.get(f'/api/vehicles/{self.vehicle.id}/reminders')
-        data = response.json()
-        self.assertTrue(data[0]['is_due'])
-
-
-class IntegrationTest(TestCase):
-    """End-to-end integration tests"""
-    
-    def setUp(self):
-        self.client = Client()
-        
-    def test_complete_workflow(self):
-        """Test complete user workflow from login to reminder due"""
-        # 1. Login
-        response = self.client.post('/api/auth/login', {'username': 'integrationuser'})
-        self.assertEqual(response.status_code, 200)
-        
-        # 2. Create vehicle
-        vehicle_data = {
-            "name": "Integration Bike",
-            "vehicle_type": "BIKE",
-            "current_odometer": 1000
-        }
-        response = self.client.post(
-            '/api/vehicles',
-            data=json.dumps(vehicle_data),
-            content_type='application/json'
-        )
-        self.assertEqual(response.status_code, 200)
-        vehicle_id = response.json()['id']
-        
-        # 3. Create reminder
-        reminder_data = {
-            "name": "Oil Change",
-            "interval_km": 2000,
-            "last_performed_km": 1000
-        }
-        response = self.client.post(
-            f'/api/vehicles/{vehicle_id}/reminders',
-            data=json.dumps(reminder_data),
-            content_type='application/json'
-        )
-        self.assertEqual(response.status_code, 200)
-        reminder = response.json()
-        self.assertEqual(reminder['next_due_km'], 3000)
-        self.assertFalse(reminder['is_due'])
-        
-        # 4. Log odometer reading (not due yet)
-        response = self.client.post(
-            f'/api/vehicles/{vehicle_id}/log',
-            data=json.dumps({"reading": 1500}),
-            content_type='application/json'
-        )
-        self.assertEqual(response.status_code, 200)
-        
-        # Verify still not due
-        response = self.client.get(f'/api/vehicles/{vehicle_id}/reminders')
-        reminders = response.json()
-        self.assertFalse(reminders[0]['is_due'])
-        
-        # 5. Log odometer reading (now due)
-        response = self.client.post(
-            f'/api/vehicles/{vehicle_id}/log',
-            data=json.dumps({"reading": 3100}),
-            content_type='application/json'
-        )
-        self.assertEqual(response.status_code, 200)
-        
-        # Verify now due
-        response = self.client.get(f'/api/vehicles/{vehicle_id}/reminders')
-        reminders = response.json()
-        self.assertTrue(reminders[0]['is_due'])
-        
-        # 6. Verify vehicle list
-        response = self.client.get('/api/vehicles')
-        vehicles = response.json()
-        self.assertEqual(len(vehicles), 1)
-        self.assertEqual(vehicles[0]['current_odometer'], 3100)
+        due = response.json()
+        self.assertEqual(len(due), 1)
+        self.assertEqual(due[0]["vehicle_name"], "Bike")

@@ -114,3 +114,24 @@ export const getDueReminders = async () => {
     const response = await api.get('/dashboard/due-reminders');
     return response.data;
 };
+
+// Notes endpoints
+export const getNotes = async (vehicleId) => {
+    const response = await api.get(`/vehicles/${vehicleId}/notes`);
+    return response.data;
+};
+
+export const createNote = async (vehicleId, data) => {
+    const response = await api.post(`/vehicles/${vehicleId}/notes`, data);
+    return response.data;
+};
+
+export const updateNote = async (vehicleId, noteId, data) => {
+    const response = await api.put(`/vehicles/${vehicleId}/notes/${noteId}`, data);
+    return response.data;
+};
+
+export const deleteNote = async (vehicleId, noteId) => {
+    const response = await api.delete(`/vehicles/${vehicleId}/notes/${noteId}`);
+    return response.data;
+};

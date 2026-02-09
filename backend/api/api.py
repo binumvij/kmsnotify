@@ -6,7 +6,7 @@ Production-grade API with JWT authentication
 from ninja import NinjaAPI, Schema
 from typing import List
 from django.shortcuts import get_object_or_404
-from .models import Vehicle, MaintenanceReminder, OdometerLog
+from .models import Vehicle, MaintenanceReminder, OdometerLog, VehicleNote
 from .auth_backend import JWTAuth
 from .auth_endpoints import auth_router
 
@@ -65,6 +65,17 @@ class LogOut(Schema):
     id: int
     reading: int
     date: str
+
+class NoteIn(Schema):
+    title: str
+    content: str
+
+class NoteOut(Schema):
+    id: int
+    title: str
+    content: str
+    created_at: str
+    updated_at: str
 
 
 # --- Vehicle Endpoints ---
@@ -298,6 +309,89 @@ def get_due_reminders(request):
                 })
     
     return due_reminders
+
+
+# --- Notes Endpoints ---
+
+@api.get("/vehicles/{vehicle_id}/notes", response=List[NoteOut], auth=jwt_auth, tags=["Notes"])
+def list_notes(request, vehicle_id: int):
+    """
+    Get all notes for a vehicle
+    
+    Requires: JWT authentication
+    Returns: List of notes
+    """
+    vehicle = get_object_or_404(Vehicle, id=vehicle_id, owner=request.auth)
+    notes = vehicle.notes.all()
+    return [
+        {
+            "id": note.id,
+            "title": note.title,
+            "content": note.content,
+            "created_at": note.created_at.isoformat(),
+            "updated_at": note.updated_at.isoformat()
+        }
+        for note in notes
+    ]
+
+
+@api.post("/vehicles/{vehicle_id}/notes", response=NoteOut, auth=jwt_auth, tags=["Notes"])
+def create_note(request, vehicle_id: int, payload: NoteIn):
+    """
+    Create a new note for a vehicle
+    
+    Requires: JWT authentication
+    Returns: Created note
+    """
+    vehicle = get_object_or_404(Vehicle, id=vehicle_id, owner=request.auth)
+    note = VehicleNote.objects.create(
+        vehicle=vehicle,
+        title=payload.title,
+        content=payload.content
+    )
+    return {
+        "id": note.id,
+        "title": note.title,
+        "content": note.content,
+        "created_at": note.created_at.isoformat(),
+        "updated_at": note.updated_at.isoformat()
+    }
+
+
+@api.put("/vehicles/{vehicle_id}/notes/{note_id}", response=NoteOut, auth=jwt_auth, tags=["Notes"])
+def update_note(request, vehicle_id: int, note_id: int, payload: NoteIn):
+    """
+    Update a note
+    
+    Requires: JWT authentication
+    Returns: Updated note
+    """
+    vehicle = get_object_or_404(Vehicle, id=vehicle_id, owner=request.auth)
+    note = get_object_or_404(VehicleNote, id=note_id, vehicle=vehicle)
+    note.title = payload.title
+    note.content = payload.content
+    note.save()
+    return {
+        "id": note.id,
+        "title": note.title,
+        "content": note.content,
+        "created_at": note.created_at.isoformat(),
+        "updated_at": note.updated_at.isoformat()
+    }
+
+
+@api.delete("/vehicles/{vehicle_id}/notes/{note_id}", auth=jwt_auth, tags=["Notes"])
+def delete_note(request, vehicle_id: int, note_id: int):
+    """
+    Delete a note
+    
+    Requires: JWT authentication
+    Returns: Success message
+    """
+    vehicle = get_object_or_404(Vehicle, id=vehicle_id, owner=request.auth)
+    note = get_object_or_404(VehicleNote, id=note_id, vehicle=vehicle)
+    note.delete()
+    return {"success": True, "message": "Note deleted successfully"}
 
 
 # --- Health Check (No Auth Required) ---

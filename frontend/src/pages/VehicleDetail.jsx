@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getVehicle, getReminders, addReading, createReminder } from '../api/endpoints';
-import { ArrowLeft, Plus, Gauge, AlertCircle, Check, X } from 'lucide-react';
+import { getVehicle, getReminders, addReading, createReminder, getNotes, createNote, updateNote, deleteNote } from '../api/endpoints';
+import { ArrowLeft, Plus, Gauge, AlertCircle, Check, X, StickyNote, Edit2, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 
 export default function VehicleDetail() {
@@ -10,6 +10,8 @@ export default function VehicleDetail() {
     const queryClient = useQueryClient();
     const [isLogModalOpen, setIsLogModalOpen] = useState(false);
     const [isReminderModalOpen, setIsReminderModalOpen] = useState(false);
+    const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+    const [editingNote, setEditingNote] = useState(null);
 
     const { data: vehicle, isLoading: isVehicleLoading } = useQuery({
         queryKey: ['vehicle', id],
@@ -19,6 +21,11 @@ export default function VehicleDetail() {
     const { data: reminders, isLoading: isRemindersLoading } = useQuery({
         queryKey: ['reminders', id],
         queryFn: () => getReminders(id),
+    });
+
+    const { data: notes, isLoading: isNotesLoading } = useQuery({
+        queryKey: ['notes', id],
+        queryFn: () => getNotes(id),
     });
 
     const logMutation = useMutation({
@@ -38,7 +45,35 @@ export default function VehicleDetail() {
         },
     });
 
-    if (isVehicleLoading || isRemindersLoading) return <div className="text-center py-20">Loading Cockpit...</div>;
+    const noteMutation = useMutation({
+        mutationFn: (data) => editingNote
+            ? updateNote(id, editingNote.id, data)
+            : createNote(id, data),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['notes', id]);
+            setIsNoteModalOpen(false);
+            setEditingNote(null);
+        },
+    });
+
+    const deleteNoteMutation = useMutation({
+        mutationFn: (noteId) => deleteNote(id, noteId),
+        onSuccess: () => {
+            queryClient.invalidateQueries(['notes', id]);
+        },
+    });
+
+    const handleEditNote = (note) => {
+        setEditingNote(note);
+        setIsNoteModalOpen(true);
+    };
+
+    const handleAddNote = () => {
+        setEditingNote(null);
+        setIsNoteModalOpen(true);
+    };
+
+    if (isVehicleLoading || isRemindersLoading || isNotesLoading) return <div className="text-center py-20">Loading Cockpit...</div>;
 
     return (
         <div>
@@ -87,7 +122,7 @@ export default function VehicleDetail() {
                 </button>
             </div>
 
-            <div className="grid gap-4">
+            <div className="grid gap-4 mb-12">
                 {reminders?.map((reminder) => {
                     const totalInterval = reminder.interval_km;
                     const kmSinceLast = vehicle.current_odometer - reminder.last_performed_km;
@@ -116,7 +151,7 @@ export default function VehicleDetail() {
                             <div className="relative h-4 bg-background rounded-full overflow-hidden mb-2">
                                 <div
                                     className={`absolute top-0 left-0 h-full transition-all duration-1000 ${isDue ? 'bg-danger' :
-                                            (reminder.next_due_km - vehicle.current_odometer <= 500) ? 'bg-orange-500' : 'bg-primary'
+                                        (reminder.next_due_km - vehicle.current_odometer <= 500) ? 'bg-orange-500' : 'bg-primary'
                                         }`}
                                     style={{ width: `${percentage}%` }}
                                 />
@@ -131,6 +166,57 @@ export default function VehicleDetail() {
                 {reminders?.length === 0 && (
                     <div className="text-center py-12 text-gray-500 bg-surface/30 rounded-xl border border-dashed border-white/10">
                         No reminders set. Add one to get started!
+                    </div>
+                )}
+            </div>
+
+            {/* Notes Section - Separate from Reminders */}
+            <div className="flex justify-between items-center mb-6">
+                <h2 className="text-2xl font-bold flex items-center gap-2">
+                    <StickyNote className="h-6 w-6 text-yellow-500" />
+                    Mechanic Notes & Reminders
+                </h2>
+                <button
+                    onClick={handleAddNote}
+                    className="flex items-center gap-2 bg-surface hover:bg-surface/80 border border-white/10 px-4 py-2 rounded-lg text-sm transition-colors"
+                >
+                    <Plus className="h-4 w-4" /> Add Note
+                </button>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+                {notes?.map((note) => (
+                    <div key={note.id} className="bg-surface rounded-xl p-5 border border-white/5 hover:border-white/10 transition-all">
+                        <div className="flex justify-between items-start mb-3">
+                            <h3 className="text-lg font-semibold text-white">{note.title}</h3>
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={() => handleEditNote(note)}
+                                    className="text-primary hover:text-primary/80 transition-colors"
+                                >
+                                    <Edit2 className="h-4 w-4" />
+                                </button>
+                                <button
+                                    onClick={() => {
+                                        if (window.confirm('Are you sure you want to delete this note?')) {
+                                            deleteNoteMutation.mutate(note.id);
+                                        }
+                                    }}
+                                    className="text-danger hover:text-danger/80 transition-colors"
+                                >
+                                    <Trash2 className="h-4 w-4" />
+                                </button>
+                            </div>
+                        </div>
+                        <p className="text-gray-300 text-sm whitespace-pre-wrap">{note.content}</p>
+                        <div className="mt-3 text-xs text-gray-500">
+                            Updated: {new Date(note.updated_at).toLocaleDateString()}
+                        </div>
+                    </div>
+                ))}
+                {notes?.length === 0 && (
+                    <div className="col-span-2 text-center py-12 text-gray-500 bg-surface/30 rounded-xl border border-dashed border-white/10">
+                        No notes yet. Add notes or reminders for your mechanic!
                     </div>
                 )}
             </div>
@@ -197,6 +283,55 @@ export default function VehicleDetail() {
                                     <p className="text-xs text-gray-500 mt-1">Defaults to current odometer if empty.</p>
                                 </div>
                                 <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold mt-2">Set Reminder</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Note Modal */}
+            {isNoteModalOpen && (
+                <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                    <div className="bg-surface rounded-2xl w-full max-w-md p-6 border border-white/10">
+                        <div className="flex justify-between items-center mb-6">
+                            <h2 className="text-xl font-bold">{editingNote ? 'Edit Note' : 'Add Note'}</h2>
+                            <button onClick={() => { setIsNoteModalOpen(false); setEditingNote(null); }}>
+                                <X className="h-6 w-6 text-gray-400" />
+                            </button>
+                        </div>
+                        <form onSubmit={(e) => {
+                            e.preventDefault();
+                            const fd = new FormData(e.target);
+                            noteMutation.mutate({
+                                title: fd.get('title'),
+                                content: fd.get('content'),
+                            });
+                        }}>
+                            <div className="space-y-4">
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-400 mb-1">Title</label>
+                                    <input
+                                        name="title"
+                                        required
+                                        defaultValue={editingNote?.title}
+                                        placeholder="e.g. Check brake fluid level"
+                                        className="w-full bg-background border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none"
+                                    />
+                                </div>
+                                <div>
+                                    <label className="block text-sm font-medium text-gray-400 mb-1">Content</label>
+                                    <textarea
+                                        name="content"
+                                        required
+                                        defaultValue={editingNote?.content}
+                                        rows="5"
+                                        placeholder="Reminder: Ask mechanic to check brake pads, inspect for wear..."
+                                        className="w-full bg-background border border-white/10 rounded-lg p-3 text-white focus:border-primary focus:outline-none resize-none"
+                                    />
+                                </div>
+                                <button type="submit" className="w-full bg-primary hover:bg-primary/90 text-white py-3 rounded-lg font-bold">
+                                    {editingNote ? 'Update Note' : 'Add Note'}
+                                </button>
                             </div>
                         </form>
                     </div>

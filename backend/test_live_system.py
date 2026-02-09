@@ -4,6 +4,7 @@ Live System Test - Verifies both backend and frontend are running and connected
 
 import requests
 import sys
+import time
 from datetime import datetime
 
 
@@ -22,7 +23,7 @@ def test_backend_health():
     
     try:
         # Test basic connectivity
-        response = requests.get("http://localhost:8000/api/vehicles", timeout=5)
+        response = requests.get("http://localhost:8000/api/health", timeout=5)
         print_status(f"Backend is running on port 8000", True)
         print_status(f"API responds with status {response.status_code}", True)
         return True
@@ -63,22 +64,35 @@ def test_api_endpoints():
     
     all_passed = True
     
-    # Test 1: Login
+    # Test 1: Register and get token
     try:
+        username = f"live_test_user_{int(time.time())}"
         response = requests.post(
-            "http://localhost:8000/api/auth/login",
-            params={"username": "live_test_user"}
+            "http://localhost:8000/api/auth/register",
+            json={
+                "username": username,
+                "password": "SecurePass123!",
+                "email": f"{username}@example.com",
+                "first_name": "Live",
+                "last_name": "Test",
+            },
         )
         all_passed &= print_status(
-            f"POST /api/auth/login - Status {response.status_code}",
+            f"POST /api/auth/register - Status {response.status_code}",
             response.status_code == 200
         )
+        if response.status_code == 200:
+            access_token = response.json()["access"]
+            headers = {"Authorization": f"Bearer {access_token}"}
+        else:
+            headers = {}
     except Exception as e:
-        all_passed &= print_status(f"POST /api/auth/login - Error: {e}", False)
+        all_passed &= print_status(f"POST /api/auth/register - Error: {e}", False)
+        headers = {}
     
     # Test 2: Get vehicles
     try:
-        response = requests.get("http://localhost:8000/api/vehicles")
+        response = requests.get("http://localhost:8000/api/vehicles", headers=headers)
         all_passed &= print_status(
             f"GET /api/vehicles - Status {response.status_code}",
             response.status_code == 200
@@ -89,10 +103,7 @@ def test_api_endpoints():
     # Test 3: Create vehicle
     try:
         session = requests.Session()
-        session.post(
-            "http://localhost:8000/api/auth/login",
-            params={"username": "live_test_user"}
-        )
+        session.headers.update(headers)
         response = session.post(
             "http://localhost:8000/api/vehicles",
             json={
@@ -148,7 +159,7 @@ def test_cors():
     
     try:
         response = requests.get(
-            "http://localhost:8000/api/vehicles",
+            "http://localhost:8000/api/health",
             headers={"Origin": "http://localhost:5173"}
         )
         has_cors = "Access-Control-Allow-Origin" in response.headers

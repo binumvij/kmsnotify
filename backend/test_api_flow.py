@@ -1,5 +1,5 @@
 import requests
-import json
+import time
 
 BASE_URL = "http://127.0.0.1:8000/api"
 
@@ -7,10 +7,20 @@ def run_tests():
     session = requests.Session()
     
     print("--- 1. Testing Auth ---")
-    # Login (Simulated)
-    resp = session.post(f"{BASE_URL}/auth/login", params={"username": "test_user"})
+    username = f"test_user_{int(time.time())}"
+    register_data = {
+        "username": username,
+        "password": "SecurePass123!",
+        "email": f"{username}@example.com",
+        "first_name": "Test",
+        "last_name": "User",
+    }
+    resp = session.post(f"{BASE_URL}/auth/register", json=register_data)
     assert resp.status_code == 200
-    print("Login successful:", resp.json())
+    auth_data = resp.json()
+    access_token = auth_data["access"]
+    session.headers.update({"Authorization": f"Bearer {access_token}"})
+    print("Registration successful:", auth_data["user"]["username"])
     
     print("\n--- 2. Testing Vehicle Creation ---")
     vehicle_data = {
